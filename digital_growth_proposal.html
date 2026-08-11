@@ -1335,6 +1335,7 @@ nav.scrolled{
 // PROGRESS BAR
 const bar = document.getElementById('progress-bar');
 window.addEventListener('scroll', () => {
+  if (!bar) return;
   const st = window.scrollY;
   const dh = document.documentElement.scrollHeight - window.innerHeight;
   bar.style.width = (dh > 0 ? (st / dh * 100) : 0) + '%';
@@ -1343,12 +1344,13 @@ window.addEventListener('scroll', () => {
 // NAV SCROLL
 const nav = document.getElementById('mainNav');
 window.addEventListener('scroll', () => {
-  nav.classList.toggle('scrolled', window.scrollY > 40);
+  if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
 });
 
 // MOBILE MENU
 function toggleMob() {
-  document.getElementById('mobMenu').classList.toggle('open');
+  const mob = document.getElementById('mobMenu');
+  if (mob) mob.classList.toggle('open');
 }
 
 // SCROLL REVEAL
@@ -1367,12 +1369,12 @@ document.querySelectorAll('.reveal, .reveal-l, .reveal-r').forEach((el, i) => {
 });
 
 // SCROLLSPY NAVIGATION
-const sections = document.querySelectorAll('section[id], div[id]');
+const navSections = document.querySelectorAll('section[id], .section-wrap[id]');
 const navLinks = document.querySelectorAll('.nav-links a');
 
 window.addEventListener('scroll', () => {
   let current = '';
-  sections.forEach(section => {
+  navSections.forEach(section => {
     const sectionTop = section.offsetTop - 120;
     if (window.scrollY >= sectionTop) {
       current = section.getAttribute('id');
@@ -1392,29 +1394,40 @@ let selectedMonths = 3;
 function setDuration(months, btnElement) {
   selectedMonths = months;
   document.querySelectorAll('.dur-btn').forEach(btn => btn.classList.remove('active'));
-  btnElement.classList.add('active');
-  
-  const totalAmount = months * 20000;
-  document.getElementById('total-amount').innerText = '₹' + totalAmount.toLocaleString('en-IN');
-  document.getElementById('total-label').innerText = 'Total ' + months + '-Month Engagement Investment';
-  document.getElementById('total-sub').innerText = '₹20,000 per month | ' + (months === 3 ? 'Recommended initial commitment' : months + ' Months Commitment');
+  if (btnElement) btnElement.classList.add('active');
   updateBudgetCalc();
 }
 
 function updateBudgetCalc() {
   const slider = document.getElementById('adRange');
-  const adSpend = parseInt(slider.value);
-  const pct = ((adSpend - slider.min) / (slider.max - slider.min)) * 100;
+  if (!slider) return;
+  const adSpend = parseInt(slider.value) || 0;
+  const min = parseInt(slider.min) || 0;
+  const max = parseInt(slider.max) || 50000;
+  const pct = max > min ? ((adSpend - min) / (max - min)) * 100 : 0;
   slider.style.background = 'linear-gradient(90deg, var(--primary) ' + pct + '%, var(--blue-border) ' + pct + '%)';
-  document.getElementById('adSpendValue').innerText = adSpend > 0 ? '+ ₹' + adSpend.toLocaleString('en-IN') + ' Ad Budget' : '+ ₹0 Ad Budget';
+  
+  const adSpendDisplay = document.getElementById('adSpendValue');
+  if (adSpendDisplay) {
+    adSpendDisplay.innerText = adSpend > 0 ? '+ ₹' + adSpend.toLocaleString('en-IN') + ' Ad Budget' : '+ ₹0 Ad Budget';
+  }
   
   const baseFee = 20000;
   const totalMonthly = baseFee + adSpend;
   const totalEngagement = totalMonthly * selectedMonths;
-  document.getElementById('total-amount').innerText = '₹' + totalEngagement.toLocaleString('en-IN');
-  document.getElementById('total-sub').innerText = adSpend > 0 
-    ? '₹' + totalMonthly.toLocaleString('en-IN') + ' total monthly allocation (₹20,000 service fee + ₹' + adSpend.toLocaleString('en-IN') + ' ad spend)'
-    : '₹20,000 per month | ' + (selectedMonths === 3 ? 'Recommended initial commitment: 3 months' : selectedMonths + ' Months Commitment');
+
+  const totalAmt = document.getElementById('total-amount');
+  if (totalAmt) totalAmt.innerText = '₹' + totalEngagement.toLocaleString('en-IN');
+  
+  const totalLbl = document.getElementById('total-label');
+  if (totalLbl) totalLbl.innerText = 'Total ' + selectedMonths + '-Month Engagement Investment';
+
+  const totalSub = document.getElementById('total-sub');
+  if (totalSub) {
+    totalSub.innerText = adSpend > 0 
+      ? '₹' + totalMonthly.toLocaleString('en-IN') + ' total monthly allocation (₹20,000 service fee + ₹' + adSpend.toLocaleString('en-IN') + ' ad spend)'
+      : '₹20,000 per month | ' + (selectedMonths === 3 ? 'Recommended initial commitment: 3 months' : selectedMonths + ' Months Commitment');
+  }
 }
 
 // Initialize slider fill on load
